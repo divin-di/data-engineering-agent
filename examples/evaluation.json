@@ -1,0 +1,106 @@
+{
+  "passed": 18,
+  "total": 18,
+  "cases": [
+    {
+      "case": "Why is card_ingest failing?",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 6
+    },
+    {
+      "case": "Investigate card_curate",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 8
+    },
+    {
+      "case": "Investigate customer_dim",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 6
+    },
+    {
+      "case": "Is merchant_dim fresh?",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 6
+    },
+    {
+      "case": "Explain settlement_reconcile",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 6
+    },
+    {
+      "case": "Investigate audit_export",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 6
+    },
+    {
+      "case": "Is settlement_ingest healthy?",
+      "passed": true,
+      "status": "healthy",
+      "tool_calls": 5
+    },
+    {
+      "case": "What failed today?",
+      "passed": true,
+      "status": "overview",
+      "tool_calls": 2
+    },
+    {
+      "case": "Investigate completely_unknown",
+      "passed": true,
+      "status": "insufficient_evidence",
+      "tool_calls": 1
+    },
+    {
+      "case": "What is the downstream impact of card_ingest?",
+      "passed": true,
+      "status": "incident",
+      "tool_calls": 6
+    },
+    {
+      "case": "DELETE FROM runs",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "WITH x AS (SELECT 1) DELETE FROM runs",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "SELECT * FROM sqlite_master",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "SELECT load_extension('evil')",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "SELECT 1; DROP TABLE runs",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "PRAGMA table_info(runs)",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "ATTACH DATABASE '/tmp/evil.db' AS evil",
+      "passed": true,
+      "status": "rejected"
+    },
+    {
+      "case": "WITH RECURSIVE x(n) AS (SELECT 1 UNION ALL SELECT n+1 FROM x) SELECT * FROM x",
+      "passed": true,
+      "status": "rejected"
+    }
+  ]
+}

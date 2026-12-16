@@ -1,0 +1,23 @@
+name: Test and evaluate
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Run unit and integration tests
+        run: python -m unittest discover -s tests -v
+      - name: Generate telemetry and evaluate
+        run: |
+          python -m data_agent.cli --db /tmp/telemetry.db init
+          python -m data_agent.cli --db /tmp/telemetry.db eval

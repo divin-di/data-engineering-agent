@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "data-engineering-agent"
+version = "0.1.0"
+description = "Evidence-grounded, read-only data platform incident agent"
+requires-python = ">=3.11"
+dependencies = []
+
+[project.optional-dependencies]
+llm = ["openai>=1.66,<3"]
+ui = ["streamlit>=1.40,<2"]
+
+[project.scripts]
+data-agent = "data_agent.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["data_agent*"]

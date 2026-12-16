@@ -1,0 +1,291 @@
+{
+  "question": "Why is card_curate blocked?",
+  "provider": "offline-policy",
+  "status": "incident",
+  "findings": [
+    {
+      "claim": "card_curate latest run 2026-12-14:card_curate is BLOCKED (UPSTREAM_FAILED).",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "claim": "Previous run was SUCCESS.",
+      "evidence": [
+        "E2"
+      ]
+    },
+    {
+      "claim": "Potential downstream impact (lineage reachability, not proof of failure): risk_features, settlement_reconcile, finance_daily, audit_export.",
+      "evidence": [
+        "E3"
+      ]
+    },
+    {
+      "claim": "Upstream card_ingest is FAILED (MISSING_FILE); this is a plausible blocking dependency.",
+      "evidence": [
+        "E3",
+        "E4"
+      ]
+    },
+    {
+      "claim": "Upstream manifest received 2 of 3 expected files; missing delivery is a supported candidate cause.",
+      "evidence": [
+        "E4",
+        "E5"
+      ]
+    },
+    {
+      "claim": "Manifest received 0 of 1 files and 0 of 10000 expected rows.",
+      "evidence": [
+        "E6"
+      ]
+    },
+    {
+      "claim": "Freshness breach: 140 minutes vs SLA 60 minutes.",
+      "evidence": [
+        "E7"
+      ]
+    },
+    {
+      "claim": "Runbook RB-001 suggests: Compare expected and received manifests for the scheduled batch. Contact the upstream owner; once complete, replay only the affected partition using the normal idempotent workflow. Check downstream freshness.",
+      "evidence": [
+        "E8"
+      ]
+    },
+    {
+      "claim": "Runbook RB-003 suggests: Check the event watermark and schedule. Inspect late arrivals and upstream status; determine if the source is delayed or the checkpoint is stale. Backfill the affected interval after owner approval.",
+      "evidence": [
+        "E8"
+      ]
+    }
+  ],
+  "next_steps": [
+    "Coordinate recovery with the owner of card_ingest before replaying dependent partitions.",
+    "Validate the candidate cause in source logs, coordinate with owners, and rerun the affected partition using approved procedures."
+  ],
+  "limitations": [
+    "Synthetic, point-in-time operational metadata; no event-level logs or live cloud access."
+  ],
+  "trace": [
+    {
+      "id": "E1",
+      "tool": "list_pipelines",
+      "arguments": {},
+      "data": [
+        {
+          "name": "audit_export",
+          "owner": "governance",
+          "sla_minutes": 120
+        },
+        {
+          "name": "card_curate",
+          "owner": "warehouse",
+          "sla_minutes": 60
+        },
+        {
+          "name": "card_ingest",
+          "owner": "payments-platform",
+          "sla_minutes": 30
+        },
+        {
+          "name": "customer_dim",
+          "owner": "warehouse",
+          "sla_minutes": 60
+        },
+        {
+          "name": "finance_daily",
+          "owner": "finance-data",
+          "sla_minutes": 120
+        },
+        {
+          "name": "merchant_dim",
+          "owner": "warehouse",
+          "sla_minutes": 60
+        },
+        {
+          "name": "risk_features",
+          "owner": "risk-data",
+          "sla_minutes": 60
+        },
+        {
+          "name": "settlement_ingest",
+          "owner": "payments-platform",
+          "sla_minutes": 30
+        },
+        {
+          "name": "settlement_reconcile",
+          "owner": "finance-data",
+          "sla_minutes": 90
+        }
+      ]
+    },
+    {
+      "id": "E2",
+      "tool": "inspect_run",
+      "arguments": {
+        "pipeline": "card_curate"
+      },
+      "data": [
+        {
+          "run_id": "2026-12-14:card_curate",
+          "pipeline": "card_curate",
+          "scheduled_at": "2026-12-14T08:00:00Z",
+          "finished_at": null,
+          "status": "BLOCKED",
+          "error_code": "UPSTREAM_FAILED",
+          "rows_loaded": 0
+        },
+        {
+          "run_id": "2026-12-13:card_curate",
+          "pipeline": "card_curate",
+          "scheduled_at": "2026-12-13T08:00:00Z",
+          "finished_at": "2026-12-13T08:15:00Z",
+          "status": "SUCCESS",
+          "error_code": "",
+          "rows_loaded": 5000
+        }
+      ]
+    },
+    {
+      "id": "E3",
+      "tool": "trace_lineage",
+      "arguments": {
+        "pipeline": "card_curate"
+      },
+      "data": {
+        "upstream": [
+          {
+            "pipeline": "card_ingest",
+            "via": "card_curate"
+          }
+        ],
+        "downstream": [
+          {
+            "pipeline": "risk_features",
+            "via": "card_curate"
+          },
+          {
+            "pipeline": "settlement_reconcile",
+            "via": "card_curate"
+          },
+          {
+            "pipeline": "finance_daily",
+            "via": "settlement_reconcile"
+          },
+          {
+            "pipeline": "audit_export",
+            "via": "finance_daily"
+          }
+        ]
+      }
+    },
+    {
+      "id": "E4",
+      "tool": "inspect_run",
+      "arguments": {
+        "pipeline": "card_ingest"
+      },
+      "data": [
+        {
+          "run_id": "2026-12-14:card_ingest",
+          "pipeline": "card_ingest",
+          "scheduled_at": "2026-12-14T08:00:00Z",
+          "finished_at": "2026-12-14T08:15:00Z",
+          "status": "FAILED",
+          "error_code": "MISSING_FILE",
+          "rows_loaded": 0
+        },
+        {
+          "run_id": "2026-12-13:card_ingest",
+          "pipeline": "card_ingest",
+          "scheduled_at": "2026-12-13T08:00:00Z",
+          "finished_at": "2026-12-13T08:15:00Z",
+          "status": "SUCCESS",
+          "error_code": "",
+          "rows_loaded": 5000
+        }
+      ]
+    },
+    {
+      "id": "E5",
+      "tool": "check_delivery",
+      "arguments": {
+        "pipeline": "card_ingest"
+      },
+      "data": [
+        {
+          "pipeline": "card_ingest",
+          "batch_date": "2026-12-14",
+          "expected_files": 3,
+          "received_files": 2,
+          "expected_rows": 10000,
+          "received_rows": 6000
+        }
+      ]
+    },
+    {
+      "id": "E6",
+      "tool": "check_delivery",
+      "arguments": {
+        "pipeline": "card_curate"
+      },
+      "data": [
+        {
+          "pipeline": "card_curate",
+          "batch_date": "2026-12-14",
+          "expected_files": 1,
+          "received_files": 0,
+          "expected_rows": 10000,
+          "received_rows": 0
+        }
+      ]
+    },
+    {
+      "id": "E7",
+      "tool": "check_quality",
+      "arguments": {
+        "pipeline": "card_curate"
+      },
+      "data": [
+        {
+          "pipeline": "card_curate",
+          "batch_date": "2026-12-14",
+          "source_rows": 0,
+          "target_rows": 0,
+          "duplicate_keys": 0,
+          "null_keys": 0,
+          "rejected_rows": 0,
+          "freshness_minutes": 140,
+          "source_cents": 0,
+          "target_cents": 0,
+          "max_freshness_minutes": 60,
+          "max_duplicate_keys": 0,
+          "max_null_keys": 0,
+          "max_rejected_rows": 0,
+          "row_tolerance": 0,
+          "cents_tolerance": 0
+        }
+      ]
+    },
+    {
+      "id": "E8",
+      "tool": "search_runbooks",
+      "arguments": {
+        "terms": "missing upstream delivery blocked dependency missing delivery freshness stale watermark"
+      },
+      "data": [
+        {
+          "id": "RB-001",
+          "topic": "missing upstream delivery blocked dependency files",
+          "body": "Compare expected and received manifests for the scheduled batch. Contact the upstream owner; once complete, replay only the affected partition using the normal idempotent workflow. Check downstream freshness."
+        },
+        {
+          "id": "RB-003",
+          "topic": "freshness stale watermark late data",
+          "body": "Check the event watermark and schedule. Inspect late arrivals and upstream status; determine if the source is delayed or the checkpoint is stale. Backfill the affected interval after owner approval."
+        }
+      ]
+    }
+  ]
+}
